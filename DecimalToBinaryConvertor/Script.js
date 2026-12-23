@@ -1,0 +1,67 @@
+const numberInput = document.getElementById("number-input");
+const convertBtn = document.getElementById("convert-btn");
+const result = document.getElementById("result");
+const animationContainer = document.getElementById("animation-container");
+
+const animationData = [
+  { inputVal: 5, addElDelay: 1000, showMsgDelay: 15000, removeElDelay: 20000,
+    msg: 'decimalToBinary(5) returns "10" + 1 (5 % 2). Then it pops off the stack.' },
+  { inputVal: 2, addElDelay: 1500, showMsgDelay: 10000, removeElDelay: 15000,
+    msg: 'decimalToBinary(2) returns "1" + 0 (2 % 2) and gives that value to the stack below. Then it pops off the stack.' },
+  { inputVal: 1, addElDelay: 2000, showMsgDelay: 5000, removeElDelay: 10000,
+    msg: "decimalToBinary(1) returns '1' (base case) and gives that value to the stack below. Then it pops off the stack." },
+];
+
+const decimalToBinary = (input) => {
+  if (input === 0 || input === 1) {
+    return String(input);
+  }
+  return decimalToBinary(Math.floor(input / 2)) + (input % 2);
+};
+
+const showAnimation = () => {
+  result.textContent = "Call Stack Animation";
+
+  animationData.forEach((obj) => {
+    setTimeout(() => {
+      animationContainer.innerHTML += `<p id="${obj.inputVal}" class="animation-frame">decimalToBinary(${obj.inputVal})</p>`;
+    }, obj.addElDelay);
+    setTimeout(() => {
+      document.getElementById(obj.inputVal).textContent = obj.msg;
+    }, obj.showMsgDelay);
+    setTimeout(() => {
+      document.getElementById(obj.inputVal).remove();
+    }, obj.removeElDelay);
+  });
+
+  setTimeout(() => {
+    result.textContent = decimalToBinary(5);
+    convertBtn.disabled = false;
+    numberInput.value = "";
+  }, 20000);
+};
+
+const checkUserInput = () => {
+  if (convertBtn.disabled) return;
+
+  const inputInt = Number(numberInput.value);
+
+  if (numberInput.value === "" || !Number.isInteger(inputInt) || inputInt < 0) {
+    alert("Please enter a whole number, 0 or greater");
+    return;
+  }
+
+  if (inputInt === 5) {
+    convertBtn.disabled = true;
+    showAnimation();
+    return;
+  }
+
+  result.textContent = decimalToBinary(inputInt);
+  numberInput.value = "";
+};
+
+convertBtn.addEventListener("click", checkUserInput);
+numberInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") checkUserInput();
+});
